@@ -1,0 +1,28 @@
+name: تحديث إشارات التريند
+
+on:
+  schedule:
+    - cron: '30 4 * * *'   # 6:30 ص بتوقيت القاهرة
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Fetch Google Trends Egypt
+        run: node live.mjs
+      - name: Commit live.json
+        run: |
+          git config user.name "trend-radar-bot"
+          git config user.email "actions@users.noreply.github.com"
+          if git diff --quiet -- live.json; then echo "no change"; exit 0; fi
+          git add live.json
+          git commit -m "chore: تحديث إشارات التريند $(date -u +%Y-%m-%d)"
+          git push
